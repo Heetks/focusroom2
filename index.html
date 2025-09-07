@@ -1,0 +1,2354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FocusRoom - Study Together. Succeed Together.</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary: #14b8a6;
+            --primary-dark: #0d9488;
+            --secondary: #64748b;
+            --light: #f8fafc;
+            --dark: #0f172a;
+            --card-light: #f1f5f9;
+            --shadow: rgba(0, 0, 0, 0.1);
+            --background: #a8dee9;
+            --surface: #ffffff;
+            --teal-light: #7ececd;
+            --teal-dark: #4fb0c6;
+        }
+
+        body, html {
+            height: 100%;
+            overflow: hidden;
+            background: url('https://images.unsplash.com/photo-1518837695005-2083093ee35b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1920&q=80') no-repeat center center fixed;
+            background-size: cover;
+        }
+        
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: rgba(30, 64, 70, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: -1;
+        }
+        
+        .app-container {
+            max-width: 400px;
+            height: 100vh;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.5s ease, opacity 0.5s ease;
+            overflow-y: auto;
+        }
+        
+        .screen.hidden {
+            transform: translateY(100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .screen.active {
+            transform: translateY(0);
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        /* Splash Screen Styles */
+        .splash-screen {
+            background: rgba(30, 64, 70, 0.9);
+            color: #cbf0f8;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            z-index: 100;
+        }
+        
+        .splash-logo {
+            width: 96px;
+            height: 96px;
+            margin-bottom: 1.25rem;
+            fill: #a0e7f8;
+            animation: logoFadeInScale 1.6s ease forwards;
+            opacity: 0;
+            transform-origin: center;
+        }
+        
+        @keyframes logoFadeInScale {
+            0% {
+                opacity: 0;
+                transform: scale(0.75);
+            }
+            60% {
+                opacity: 1;
+                transform: scale(1.1);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .splash-title {
+            font-weight: 700;
+            font-size: 2.75rem;
+            color: white;
+            opacity: 0;
+            animation: textFadeIn 2s ease 1.2s forwards;
+            margin: 0;
+            letter-spacing: 0.03em;
+            user-select: none;
+        }
+        
+        .splash-slogan {
+            font-weight: 400;
+            font-size: 1.125rem;
+            margin-top: 0.5rem;
+            color: #d5e9f3;
+            opacity: 0;
+            animation: textFadeIn 2s ease 1.6s forwards;
+            user-select: none;
+        }
+        
+        @keyframes textFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Onboarding Screen Styles */
+        .onboarding-screen {
+            background-color: var(--teal-light);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            z-index: 90;
+        }
+        
+        .onboarding-content {
+            padding: 40px 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+            position: relative;
+        }
+        
+        .illustration {
+            width: 250px;
+            height: 250px;
+            margin-top: 40px;
+            margin-bottom: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .text-content {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+        
+        h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #2a6b82;
+        }
+        
+        p {
+            font-size: 16px;
+            color: #6c757d;
+            line-height: 1.5;
+            max-width: 280px;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 0 30px;
+            position: absolute;
+            bottom: 40px;
+        }
+        
+        .skip-btn {
+            color: #6c757d;
+            background: none;
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            padding: 8px 12px;
+        }
+        
+        .next-btn {
+            background-color: var(--teal-dark);
+            color: white;
+            border: none;
+            border-radius: 24px;
+            padding: 10px 28px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(79, 176, 198, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .next-btn:hover {
+            background-color: #3a9aaf;
+            transform: translateY(-2px);
+        }
+        
+        .progress-indicator {
+            display: flex;
+            justify-content: center;
+            position: absolute;
+            bottom: 100px;
+            width: 100%;
+        }
+        
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: #d1d1d1;
+            margin: 0 5px;
+            transition: background-color 0.3s ease;
+        }
+        
+        .dot.active {
+            background-color: var(--teal-dark);
+            width: 20px;
+            border-radius: 4px;
+        }
+        
+        /* Login Screen Styles */
+        .login-screen {
+            z-index: 80;
+        }
+        
+        .login-container {
+            width: 100%;
+            max-width: 440px;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            background: white;
+            height: 100%;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #a8dee9 0%, var(--teal-light) 100%);
+            padding: 40px 30px 50px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .shape-1 {
+            width: 120px;
+            height: 120px;
+            top: -40px;
+            right: -40px;
+        }
+        
+        .shape-2 {
+            width: 80px;
+            height: 80px;
+            bottom: -30px;
+            left: -30px;
+        }
+        
+        .logo-container {
+            position: relative;
+            z-index: 2;
+            margin-bottom: 24px;
+        }
+        
+        .logo {
+            width: 100px;
+            height: 100px;
+            background-color: white;
+            border-radius: 20px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+        }
+        
+        .logo:hover {
+            transform: scale(1.05);
+        }
+        
+        .logo-icon {
+            font-size: 42px;
+            color: var(--teal-dark);
+        }
+        
+        .header-text {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .header-text h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: white;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header-text p {
+            font-size: 17px;
+            color: rgba(255, 255, 255, 0.95);
+            font-weight: 500;
+        }
+        
+        .study-illustration {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            z-index: 2;
+            opacity: 0.9;
+        }
+        
+        .book-icon {
+            font-size: 28px;
+            color: white;
+        }
+        
+        .login-content {
+            padding: 40px 30px 30px;
+        }
+        
+        .form-group {
+            margin-bottom: 24px;
+        }
+        
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #495057;
+            margin-bottom: 10px;
+        }
+        
+        .input-with-icon {
+            position: relative;
+        }
+        
+        .input-with-icon i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #adb5bd;
+            transition: color 0.3s ease;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 16px 18px 16px 50px;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background-color: #f8fafc;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--teal-dark);
+            box-shadow: 0 0 0 3px rgba(79, 176, 198, 0.2);
+        }
+        
+        .forgot-password {
+            text-align: right;
+            margin-bottom: 28px;
+        }
+        
+        .forgot-password a {
+            color: var(--teal-dark);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+        
+        .forgot-password a:hover {
+            color: #3a9aaf;
+            text-decoration: underline;
+        }
+        
+        .btn-primary {
+            width: 100%;
+            background-color: var(--teal-dark);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 12px rgba(79, 176, 198, 0.3);
+        }
+        
+        .btn-primary:hover {
+            background-color: #3a9aaf;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(79, 176, 198, 0.4);
+        }
+        
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+        
+        .signup-link {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+        
+        .signup-link p {
+            color: #6c757d;
+            font-size: 15px;
+        }
+        
+        .signup-link a {
+            color: var(--teal-dark);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+        
+        .signup-link a:hover {
+            color: #3a9aaf;
+            text-decoration: underline;
+        }
+        
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 28px 0;
+        }
+        
+        .divider-line {
+            flex: 1;
+            height: 1px;
+            background-color: #e2e8f0;
+        }
+        
+        .divider-text {
+            padding: 0 16px;
+            color: #adb5bd;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .btn-google {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            background-color: white;
+            color: #4285f4;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 16px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 30px;
+        }
+        
+        .btn-google:hover {
+            background-color: #f8fafc;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .btn-google:active {
+            transform: translateY(0);
+        }
+        
+        .terms {
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .terms p {
+            font-size: 13px;
+            color: #adb5bd;
+            line-height: 1.5;
+        }
+        
+        .terms a {
+            color: var(--teal-dark);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        
+        .terms a:hover {
+            color: #3a9aaf;
+            text-decoration: underline;
+        }
+        
+        /* Main App Styles */
+        .main-app-screen {
+            background: var(--surface);
+            z-index: 70;
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: var(--surface);
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 24px 20px 100px;
+            border-radius: 0 0 20px 20px;
+            animation: slideDown 0.8s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(255,255,255,0.1) 0%, transparent 50%, rgba(255,255,255,0.1) 100%);
+            animation: shimmer 3s infinite;
+        }
+
+        .welcome {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            animation: fadeIn 1s ease-out 0.3s both;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            opacity: 0.9;
+            animation: fadeIn 1s ease-out 0.5s both;
+        }
+
+        /* Floating circles animation */
+        .floating-circles {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            overflow: hidden;
+        }
+
+        .circle {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+
+        .circle:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+            animation-duration: 15s;
+        }
+
+        .circle:nth-child(2) {
+            width: 120px;
+            height: 120px;
+            top: 60%;
+            left: 70%;
+            animation-delay: 2s;
+            animation-duration: 20s;
+        }
+
+        .circle:nth-child(3) {
+            width: 60px;
+            height: 60px;
+            top: 40%;
+            left: 40%;
+            animation-delay: 4s;
+            animation-duration: 18s;
+        }
+
+        /* Main Content */
+        main {
+            padding: 0 20px;
+            margin-top: -80px;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--dark);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: fadeIn 0.8s ease-out 0.7s both;
+        }
+
+        .see-all {
+            color: var(--primary);
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        /* Room Cards */
+        .room-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .room-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 12px var(--shadow);
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+            animation: slideUp 0.5s ease-out;
+            animation-fill-mode: both;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .room-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(20, 184, 166, 0.05) 0%, transparent 50%, rgba(20, 184, 166, 0.05) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .room-card:hover::before, .room-card:active::before {
+            opacity: 1;
+        }
+
+        .room-card:nth-child(1) {
+            animation-delay: 0.8s;
+        }
+
+        .room-card:nth-child(2) {
+            animation-delay: 1s;
+        }
+
+        .room-card:hover, .room-card:active {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px var(--shadow);
+        }
+
+        .room-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+
+        .room-meta {
+            display: flex;
+            align-items: center;
+            color: var(--secondary);
+            font-size: 0.9rem;
+            margin-top: 8px;
+        }
+
+        .room-type {
+            display: inline-flex;
+            align-items: center;
+            margin-right: 16px;
+        }
+
+        .private {
+            color: #ef4444;
+        }
+
+        .public {
+            color: #22c55e;
+        }
+
+        .members {
+            display: inline-flex;
+            align-items: center;
+        }
+
+        /* Shared Notes */
+        .shared-notes {
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 16px;
+            padding: 24px;
+            color: white;
+            margin-bottom: 32px;
+            box-shadow: 0 4px 12px var(--shadow);
+            transition: all 0.3s ease;
+            animation: slideUp 0.5s ease-out 1.2s both;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .shared-notes::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, rgba(255, 255, 255, 0.1) 0%, transparent 50%, rgba(255, 255, 255, 0.1) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .shared-notes:hover::before, .shared-notes:active::before {
+            opacity: 1;
+        }
+
+        .shared-notes:hover, .shared-notes:active {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px var(--shadow);
+        }
+
+        .notes-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: white;
+        }
+
+        .notes-desc {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 16px;
+            color: white;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 20px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover, .btn-primary:active {
+            background: var(--primary-dark);
+        }
+
+        .btn-light {
+            background: white;
+            color: var(--primary);
+        }
+
+        .btn-light:hover, .btn-light:active {
+            background: var(--card-light);
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            box-shadow: 0 -2px 10px var(--shadow);
+            z-index: 100;
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--secondary);
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            flex: 1;
+            position: relative;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-icon {
+            font-size: 1.2rem;
+            margin-bottom: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-item.active .nav-icon {
+            transform: scale(1.1);
+            color: var(--primary);
+        }
+
+        /* FAB */
+        .fab {
+            position: fixed;
+            bottom: 70px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 12px rgba(20, 184, 166, 0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 90;
+            animation: pulse 2s infinite;
+        }
+
+        .fab:hover, .fab:active {
+            transform: scale(1.05);
+            box-shadow: 0 6px 16px rgba(20, 184, 166, 0.4);
+        }
+
+        /* Modal - Fixed to be a proper overlay */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            padding: 20px;
+        }
+
+        .modal.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .create-room-container {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .modal.show .create-room-container {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--teal-light), var(--teal-dark));
+            padding: 25px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .modal-header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: white;
+            margin: 0;
+        }
+
+        .modal-shape {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-shape-1 {
+            width: 80px;
+            height: 80px;
+            top: -20px;
+            right: -20px;
+        }
+
+        .modal-shape-2 {
+            width: 60px;
+            height: 60px;
+            bottom: -20px;
+            left: -20px;
+        }
+
+        .form-content {
+            padding: 25px 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--dark);
+            margin-bottom: 8px;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background-color: #f8fafc;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--teal-dark);
+            box-shadow: 0 0 0 3px rgba(79, 176, 198, 0.2);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .btn-create {
+            width: 100%;
+            background-color: var(--teal-dark);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 16px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            box-shadow: 0 4px 12px rgba(79, 176, 198, 0.3);
+        }
+
+        .btn-create:hover {
+            background-color: #3a9aaf;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(79, 176, 198, 0.4);
+        }
+
+        .btn-create:active {
+            transform: translateY(0);
+        }
+
+        .back-button {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        /* Page Sections */
+        .page {
+            display: none;
+            padding: 20px;
+            animation: fadeIn 0.4s ease;
+            min-height: calc(100vh - 24px);
+            padding-bottom: 80px; /* Space for bottom nav */
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .back-button-page {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            margin-right: 16px;
+            color: var(--secondary);
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .back-button-page:active {
+            background-color: rgba(0, 0, 0, 0.05);
+            transform: scale(0.95);
+        }
+
+        .page-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        /* Animations */
+        @keyframes slideDown {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-1000px) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        @keyframes shimmer {
+            0% {
+                transform: translateX(-100%);
+            }
+            100% {
+                transform: translateX(100%);
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.4);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(20, 184, 166, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(20, 184, 166, 0);
+            }
+        }
+
+        .ripple {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ripple-effect {
+            position: absolute;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.4);
+            transform: scale(0);
+            animation: ripple 0.6s linear;
+        }
+
+        @keyframes ripple {
+            to {
+                transform: scale(2.5);
+                opacity: 0;
+            }
+        }
+
+        /* Responsive design for Android devices */
+        @media (max-width: 360px) {
+            .welcome {
+                font-size: 1.5rem;
+            }
+            
+            .room-card, .shared-notes {
+                padding: 16px;
+            }
+            
+            .btn {
+                padding: 10px 16px;
+            }
+            
+            .modal {
+                padding: 10px;
+            }
+            
+            .create-room-container {
+                border-radius: 16px;
+            }
+            
+            .modal-header {
+                padding: 20px 15px;
+            }
+            
+            .modal-header h1 {
+                font-size: 1.3rem;
+            }
+            
+            .form-content {
+                padding: 20px 15px;
+            }
+        }
+
+        /* Icons created with CSS */
+        .study-group {
+            position: relative;
+            width: 200px;
+            height: 150px;
+        }
+        
+        .desk {
+            width: 160px;
+            height: 10px;
+            background-color: #8a6552;
+            border-radius: 4px;
+            position: absolute;
+            bottom: 0;
+            left: 20px;
+        }
+        
+        .person {
+            width: 40px;
+            height: 60px;
+            position: absolute;
+            bottom: 10px;
+        }
+        
+        .person-head {
+            width: 24px;
+            height: 24px;
+            background-color: #ffdbac;
+            border-radius: 50%;
+            margin: 0 auto;
+        }
+        
+        .person-body {
+            width: 30px;
+            height: 30px;
+            background-color: var(--teal-dark);
+            border-radius: 8px;
+            margin: 2px auto 0;
+        }
+        
+        .person-1 { left: 20px; }
+        .person-2 { left: 70px; }
+        .person-3 { right: 20px; }
+        
+        .notes-icon {
+            position: relative;
+            width: 180px;
+            height: 150px;
+        }
+        
+        .note {
+            position: absolute;
+            width: 100px;
+            height: 120px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .note-line {
+            width: 70%;
+            height: 3px;
+            background-color: #e6e6e6;
+            margin: 4px 0;
+            border-radius: 2px;
+        }
+        
+        .note-1 {
+            transform: rotate(-5deg);
+            top: 10px;
+            left: 10px;
+            background-color: #ffedcc;
+        }
+        
+        .note-2 {
+            transform: rotate(3deg);
+            top: 20px;
+            left: 70px;
+            background-color: #ccf5ff;
+        }
+        
+        .pdf-icon {
+            position: absolute;
+            width: 50px;
+            height: 60px;
+            background-color: #ff6b6b;
+            border-radius: 5px;
+            bottom: 10px;
+            left: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
+        .success-icon {
+            position: relative;
+            width: 180px;
+            height: 150px;
+        }
+        
+        .lamp {
+            position: absolute;
+            width: 100px;
+            height: 130px;
+            left: 40px;
+        }
+        
+        .lamp-base {
+            width: 10px;
+            height: 80px;
+            background-color: #8a6552;
+            margin: 0 auto;
+        }
+        
+        .lamp-shade {
+            width: 70px;
+            height: 40px;
+            background-color: var(--teal-dark);
+            border-radius: 10px 10px 0 0;
+            margin: 0 auto;
+            position: relative;
+        }
+        
+        .light-beams {
+            position: absolute;
+            width: 100px;
+            height: 60px;
+            bottom: 40px;
+            left: -15px;
+            background: radial-gradient(ellipse at top, rgba(255, 255, 210, 0.8) 0%, transparent 70%);
+        }
+        
+        .door {
+            position: absolute;
+            width: 80px;
+            height: 100px;
+            background-color: #8a6552;
+            border-radius: 5px;
+            bottom: 0;
+            right: 30px;
+        }
+        
+        .door-handle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background-color: #ffdbac;
+            border-radius: 50%;
+            top: 50px;
+            right: 10px;
+        }
+    </style>
+    <!-- Add this after the Font Awesome CSS link -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script type="module">
+  // Initialize Supabase
+  const supabaseUrl = 'https://sqgwgkjfrqywquzkjgor.supabase.co';
+  const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNxZ3dna2pmcnF5d3F1emtqZ29yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTcyNzAzMTksImV4cCI6MjA3Mjg0NjMxOX0.EH9KRR85qWcQFX_b-lsXHm4PEx9p839R_qESKteieLA';
+  window.supabase = supabase.createClient(supabaseUrl, supabaseKey);
+</script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Splash Screen -->
+        <div class="screen splash-screen active">
+            <svg class="splash-logo" aria-hidden="true" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img">
+                <rect x="12" y="8" width="40" height="48" rx="8" ry="8" fill="#a0e7f8" />
+                <rect x="32" y="12" width="12" height="40" fill="#184e56" />
+                <rect x="28" y="28" width="4" height="8" fill="#12575e" rx="1" ry="1" />
+            </svg>
+            <h1 class="splash-title">FocusRoom</h1>
+            <p class="splash-slogan">Study together. Succeed together.</p>
+        </div>
+
+        <!-- Onboarding Screen 1 -->
+        <div class="screen onboarding-screen hidden">
+            <div class="onboarding-content">
+                <div class="progress-indicator">
+                    <div class="dot active"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+                
+                <div class="illustration">
+                    <div class="study-group">
+                        <div class="desk"></div>
+                        <div class="person person-1">
+                            <div class="person-head"></div>
+                            <div class="person-body"></div>
+                        </div>
+                        <div class="person person-2">
+                            <div class="person-head"></div>
+                            <div class="person-body"></div>
+                        </div>
+                        <div class="person person-3">
+                            <div class="person-head"></div>
+                            <div class="person-body"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-content">
+                    <h2>Create study rooms instantly</h2>
+                    <p>Set up private or public study rooms with one tap</p>
+                </div>
+                
+                <div class="navigation">
+                    <button class="skip-btn" id="skip-onboarding">Skip</button>
+                    <button class="next-btn" id="next-onboarding">Next</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Onboarding Screen 2 -->
+        <div class="screen onboarding-screen hidden">
+            <div class="onboarding-content">
+                <div class="progress-indicator">
+                    <div class="dot"></div>
+                    <div class="dot active"></div>
+                    <div class="dot"></div>
+                </div>
+                
+                <div class="illustration">
+                    <div class="notes-icon">
+                        <div class="note note-1">
+                            <div class="note-line"></div>
+                            <div class="note-line"></div>
+                            <div class="note-line"></div>
+                        </div>
+                        <div class="note note-2">
+                            <div class="note-line"></div>
+                            <div class="note-line"></div>
+                            <div class="note-line"></div>
+                        </div>
+                        <div class="pdf-icon">PDF</div>
+                    </div>
+                </div>
+                
+                <div class="text-content">
+                    <h2>Share notes & files with classmates</h2>
+                    <p>Exchange summaries, important chapters, and PDFs easily</p>
+                </div>
+                
+                <div class="navigation">
+                    <button class="skip-btn" id="skip-onboarding-2">Skip</button>
+                    <button class="next-btn" id="next-onboarding-2">Next</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Onboarding Screen 3 -->
+        <div class="screen onboarding-screen hidden">
+            <div class="onboarding-content">
+                <div class="progress-indicator">
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot active"></div>
+                </div>
+                
+                <div class="illustration">
+                    <div class="success-icon">
+                        <div class="lamp">
+                            <div class="lamp-base"></div>
+                            <div class="lamp-shade">
+                                <div class="light-beams"></div>
+                            </div>
+                        </div>
+                        <div class="door">
+                            <div class="door-handle"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-content">
+                    <h2>Study together. Succeed together.</h2>
+                    <p>Learn with your peers and stay motivated</p>
+                </div>
+                
+                <div class="navigation">
+                    <button class="skip-btn" id="skip-onboarding-3">Skip</button>
+                    <button class="next-btn" id="get-started-btn">Get Started</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Login Screen -->
+        <div class="screen login-screen hidden">
+            <div class="login-container">
+                <div class="header">
+                    <div class="shape shape-1"></div>
+                    <div class="shape shape-2"></div>
+                    
+                    <div class="logo-container">
+                        <div class="logo">
+                            <i class="fas fa-door-open logo-icon"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="header-text">
+                        <h1>FocusRoom</h1>
+                        <h3>Study together,</h3>
+                        <h3> Succeed together.</h3>
+                    </div>
+                    
+                    <div class="study-illustration">
+                        <i class="fas fa-book-open book-icon"></i>
+                    </div>
+                </div>
+                
+                <div class="login-content">
+                    <form>
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <div class="input-with-icon">
+                                <i class="far fa-envelope"></i>
+                                <input type="email" class="form-control" id="email" placeholder="Enter your email">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-lock"></i>
+                                <input type="password" class="form-control" id="password" placeholder="Enter your password">
+                            </div>
+                        </div>
+                        
+                        <div class="forgot-password">
+                            <a href="#">Forgot Password?</a>
+                        </div>
+                        
+                        <button type="submit" class="btn-primary">Sign in with Email</button>
+                    </form>
+                    
+                    <div class="signup-link">
+                        <p>Don't have an account? <a href="#" id="signup-link">Sign up</a></p>
+                    </div>
+                    
+                    <div class="divider">
+                        <div class="divider-line"></div>
+                        <span class="divider-text">or</span>
+                        <div class="divider-line"></div>
+                    </div>
+                    
+                    <button class="btn-google">
+                        <i class="fab fa-google"></i>
+                        Continue with Google
+                    </button>
+                    
+                    <div class="terms">
+                        <p>By continuing, you agree to FocusRoom's <a href="#">Terms</a> & <a href="#">Privacy Policy</a></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Signup Screen -->
+<div class="screen login-screen hidden" id="signup-screen">
+  <div class="login-container">
+    <div class="header">
+      <div class="shape shape-1"></div>
+      <div class="shape shape-2"></div>
+
+      <div class="logo-container">
+        <div class="logo">
+          <i class="fas fa-door-open logo-icon"></i>
+        </div>
+      </div>
+
+      <div class="header-text">
+        <h1>FocusRoom</h1>
+        <h3>Create your account</h3>
+      </div>
+
+      <div class="study-illustration">
+        <i class="fas fa-user-plus book-icon"></i>
+      </div>
+    </div>
+
+    <div class="login-content">
+      <form id="signup-form">
+        <div class="form-group">
+          <label for="signup-name">Full Name</label>
+          <div class="input-with-icon">
+            <i class="far fa-user"></i>
+            <input type="text" class="form-control" id="signup-name" placeholder="Enter your full name" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="signup-email">Email</label>
+          <div class="input-with-icon">
+            <i class="far fa-envelope"></i>
+            <input type="email" class="form-control" id="signup-email" placeholder="Enter your email" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="signup-password">Password</label>
+          <div class="input-with-icon">
+            <i class="fas fa-lock"></i>
+            <input type="password" class="form-control" id="signup-password" placeholder="Create a password" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary">Create Account</button>
+      </form>
+
+      <div class="signup-link">
+        <p>Already have an account? <a href="#" id="show-login">Sign in</a></p>
+      </div>
+
+      <div class="divider">
+        <div class="divider-line"></div>
+        <span class="divider-text">or</span>
+        <div class="divider-line"></div>
+      </div>
+
+      <button class="btn-google" id="google-signup">
+        <i class="fab fa-google"></i>
+        Continue with Google
+      </button>
+
+      <div class="terms">
+        <p>By continuing, you agree to FocusRoom's <a href="#">Terms</a> & <a href="#">Privacy Policy</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+        <!-- Main App Screen -->
+        <div class="screen main-app-screen hidden">
+            <div class="container">
+                <!-- Home Page -->
+                <div class="page active" id="home-page">
+                    <header>
+                        <div class="floating-circles">
+                            <div class="circle"></div>
+                            <div class="circle"></div>
+                            <div class="circle"></div>
+                        </div>
+                        <h1 class="welcome">Welcome back, Ananya</h1>
+                        <p class="subtitle">Continue your learning journey</p>
+                    </header>
+
+                    <main>
+                        <div class="section-title">
+                            <span>My Study Rooms</span>
+                            <span class="see-all">See all</span>
+                        </div>
+
+                        <div class="room-cards" id="dynamic-rooms">
+    <!-- Rooms will be loaded dynamically -->
+</div>
+
+
+                        <div class="section-title">
+                            <span>Shared Notes & Files</span>
+                        </div>
+
+                        <div class="shared-notes" id="open-notes">
+                            <h3 class="notes-title">Access your central library</h3>
+                            <p class="notes-desc">All your study materials in one place</p>
+                            <button class="btn btn-light ripple">Explore Now</button>
+                        </div>
+
+                        <button class="btn btn-primary" style="width: 100%;" id="joinRoom">Join Room</button>
+                    </main>
+                </div>
+
+                <!-- Rooms Page -->
+                <div class="page" id="rooms-page">
+                    <div class="page-header">
+                        <button class="back-button-page" data-target="home-page"><i class="fas fa-arrow-left"></i></button>
+                        <h2 class="page-title">Study Rooms</h2>
+                    </div>
+                    <p>All your study rooms will be listed here. You can create new rooms or join existing ones.</p>
+                    
+                    <div class="room-cards" id="rooms-page-rooms">
+    <!-- Rooms will be loaded dynamically -->
+</div>
+                </div>
+
+                <!-- Notes Page -->
+                <div class="page" id="notes-page">
+                    <div class="page-header">
+                        <button class="back-button-page" data-target="home-page"><i class="fas fa-arrow-left"></i></button>
+                        <h2 class="page-title">Shared Notes</h2>
+                    </div>
+                    <p>Your shared notes and files will be displayed here. You can view, edit, or organize your study materials.</p>
+                    
+                    <div class="shared-notes" style="margin-top: 20px;">
+                        <h3 class="notes-title">Math Chapter 5 Notes</h3>
+                        <p class="notes-desc">Last updated 2 days ago</p>
+                    </div>
+                    
+                    <div class="shared-notes" style="margin-top: 20px;">
+                        <h3 class="notes-title">Physics Formulas</h3>
+                        <p class="notes-desc">Last updated 1 week ago</p>
+                    </div>
+                </div>
+
+                <!-- Profile Page -->
+                <div class="page" id="profile-page">
+                    <div class="page-header">
+                        <button class="back-button-page" data-target="home-page"><i class="fas fa-arrow-left"></i></button>
+                        <h2 class="page-title">Your Profile</h2>
+                    </div>
+                    
+                    <div style="text-align: center; margin: 20px 0;">
+                        <div style="width: 80px; height: 80px; border-radius: 50%; background-color: var(--primary); display: inline-flex; align-items: center; justify-content: center; color: white; font-size: 2rem;">
+                            A
+                        </div>
+                        <h2 style="margin-top: 16px;">Scholar</h2>
+                        <p style="color: var(--secondary);">Active since May 2023</p>
+                    </div>
+                    
+                    <div class="room-card" style="margin-bottom: 16px;">
+                        <h3 class="room-title">Account Settings</h3>
+                        <p>Update your profile information</p>
+                    </div>
+                    
+                    <div class="room-card" style="margin-bottom: 16px;">
+                        <h3 class="room-title">Notification Preferences</h3>
+                        <p>Manage your notification settings</p>
+                    </div>
+                    
+                    <div class="room-card">
+                        <h3 class="room-title">Help & Support</h3>
+                        <p>Get help using the app</p>
+                    </div>
+                    <!-- ✅ Logout Button -->
+<button class="btn btn-primary" style="width: 100%; margin-top: 20px;" id="logout-btn">
+  Log Out
+</button>
+
+                </div>
+
+                <!-- Room Detail Page -->
+                <div class="page" id="room-detail-page">
+                    <div class="page-header">
+                        <button class="back-button-page" data-target="home-page"><i class="fas fa-arrow-left"></i></button>
+                        <h2 class="page-title" id="room-title">Room Details</h2>
+                    </div>
+                    
+                    <div class="room-card">
+                        <h3 class="room-title" id="detail-room-title">Math Revision</h3>
+                        <div class="room-meta">
+                            <span class="room-type private"><i class="fas fa-lock"></i> Private</span>
+                            <span class="members"><i class="fas fa-users"></i> 12 members</span>
+                        </div>
+                        
+                        <div style="margin-top: 16px;">
+                            <p>This room is dedicated to revising mathematics concepts for upcoming exams.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="section-title" style="margin-top: 24px;">
+                        <span>Recent Activities</span>
+                    </div>
+                    
+                    <div class="room-card">
+                        <p><i class="fas fa-file-pdf" style="color: #e63946; margin-right: 8px;"></i> Calculus_Notes.pdf uploaded</p>
+                        <p style="color: var(--secondary); font-size: 0.9rem; margin-top: 8px;">2 hours ago</p>
+                    </div>
+                    
+                    <div class="room-card">
+                        <p><i class="fas fa-comment" style="color: var(--primary); margin-right: 8px;"></i> New message</p>
+                        <p style="color: var(--secondary); font-size: 0.9rem; margin-top: 8px;">5 hours ago</p>
+                    </div>
+                </div>
+
+                <div class="fab" id="openModal">
+                    <i class="fas fa-plus"></i>
+                </div>
+
+                <div class="bottom-nav">
+                    <div class="nav-item active" data-target="home-page">
+                        <div class="nav-icon"><i class="fas fa-home"></i></div>
+                        <span>Home</span>
+                    </div>
+                    <div class="nav-item" data-target="rooms-page">
+                        <div class="nav-icon"><i class="fas fa-door-open"></i></div>
+                        <span>Rooms</span>
+                    </div>
+                    <div class="nav-item" data-target="notes-page">
+                        <div class="nav-icon"><i class="fas fa-sticky-note"></i></div>
+                        <span>Notes</span>
+                    </div>
+                    <div class="nav-item" data-target="profile-page">
+                        <div class="nav-icon"><i class="fas fa-user"></i></div>
+                        <span>Profile</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Create Room Modal -->
+        <div class="modal" id="createModal">
+            <div class="create-room-container">
+                <div class="modal-header">
+                    <button class="back-button" id="closeModal">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <div class="modal-shape modal-shape-1"></div>
+                    <div class="modal-shape modal-shape-2"></div>
+                    <h1>Create Room</h1>
+                </div>
+                
+                <div class="form-content">
+                    <form id="create-room-form">
+                        <div class="form-group">
+                            <label for="room-name" class="form-label">Room Name</label>
+                            <input type="text" class="form-input" id="room-name" placeholder="Enter room name" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="room-type" class="form-label">Room Type</label>
+                            <select class="form-select" id="room-type" required>
+                                <option value="public">Public</option>
+                                <option value="private">Private</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="room-description" class="form-label">Description</label>
+                            <textarea class="form-textarea" id="room-description" placeholder="Enter room description" required></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn-create">Create Room</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const screens = document.querySelectorAll('.screen');
+            let currentScreen = 0;
+            let currentOnboardingScreen = 0;
+            const onboardingScreens = document.querySelectorAll('.onboarding-screen');
+            
+            // Auto-advance from splash to onboarding after 3 seconds
+            setTimeout(() => {
+                nextScreen();
+            }, 3000);
+            
+            // Next button functionality for onboarding
+            document.querySelectorAll('#next-onboarding, #next-onboarding-2, #get-started-btn').forEach(button => {
+                button.addEventListener('click', nextScreen);
+            });
+            
+            // Skip button functionality
+            document.querySelectorAll('.skip-btn').forEach(button => {
+                button.addEventListener('click', () => {
+                    // Skip to login screen
+                    hideAllScreens();
+                    document.querySelector('.login-screen').classList.add('active');
+                });
+            });
+            
+            // Add this code to handle signup form submission
+document.getElementById('signup-form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const name = document.getElementById('signup-name').value;
+    const email = document.getElementById('signup-email').value;
+    const password = document.getElementById('signup-password').value;
+    
+    if (!name || !email || !password) {
+        alert('Please fill in all fields');
+        return;
+    }
+    
+    try {
+        const { data, error } = await window.supabase.auth.signUp({
+            email: email,
+            password: password,
+            options: {
+                data: {
+                    full_name: name
+                }
+            }
+        });
+        
+        if (error) throw error;
+        
+        alert('Sign up successful! Please check your email for verification.');
+        
+        // Switch to login screen
+        hideAllScreens();
+        document.querySelector('.login-screen').classList.add('active');
+        
+    } catch (error) {
+        alert('Sign up failed: ' + error.message);
+    }
+});
+
+// Add navigation between login and signup screens
+document.getElementById('signup-link').addEventListener('click', function(e) {
+    e.preventDefault();
+    hideAllScreens();
+    document.getElementById('signup-screen').classList.add('active');
+});
+
+document.getElementById('show-login').addEventListener('click', function(e) {
+    e.preventDefault();
+    hideAllScreens();
+    document.querySelector('.login-screen').classList.add('active');
+});
+            
+            // Login form submission - REPLACED with Supabase
+document.querySelector('.login-screen form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+    
+    if (!email || !password) {
+        alert('Please fill in all fields');
+        return;
+    }
+    
+    try {
+        const { data, error } = await window.supabase.auth.signInWithPassword({
+            email: email,
+            password: password
+        });
+        
+        if (error) throw error;
+        
+        // ✅ Login successful
+        hideAllScreens();
+        document.querySelector('.main-app-screen').classList.add('active');
+        
+        // Load user’s rooms
+        loadRooms();
+        
+    } catch (error) {
+        alert('Login failed: ' + error.message);
+    }
+});
+    // Google login functionality
+document.querySelector('.btn-google').addEventListener('click', async function() {
+    try {
+        const { data, error } = await window.supabase.auth.signInWithOAuth({
+            provider: 'google'
+        });
+        
+        if (error) throw error;
+        
+    } catch (error) {
+        alert('Google login failed: ' + error.message);
+    }
+});
+
+// Also add for the signup screen
+document.getElementById('google-signup').addEventListener('click', async function() {
+    try {
+        const { data, error } = await window.supabase.auth.signInWithOAuth({
+            provider: 'google'
+        });
+        
+        if (error) throw error;
+        
+    } catch (error) {
+        alert('Google signup failed: ' + error.message);
+    }
+});
+            
+            // Add focus styles to inputs
+            const inputs = document.querySelectorAll('.form-control');
+            inputs.forEach(input => {
+                input.addEventListener('focus', function() {
+                    this.parentElement.querySelector('i').style.color = 'var(--teal-dark)';
+                });
+                
+                input.addEventListener('blur', function() {
+                    this.parentElement.querySelector('i').style.color = '#adb5bd';
+                });
+            });
+            
+            function nextScreen() {
+                // Hide current screen
+                screens[currentScreen].classList.remove('active');
+                screens[currentScreen].classList.add('hidden');
+                
+                // Move to next screen
+                currentScreen++;
+                if (currentScreen >= screens.length) currentScreen = 0;
+                
+                // Show next screen
+                screens[currentScreen].classList.remove('hidden');
+                screens[currentScreen].classList.add('active');
+            }
+            
+            function hideAllScreens() {
+                screens.forEach(screen => {
+                    screen.classList.remove('active');
+                    screen.classList.add('hidden');
+                });
+            }
+            
+            // Main app navigation functionality
+            const navItems = document.querySelectorAll('.nav-item');
+            const pages = document.querySelectorAll('.page');
+            
+            // Navigate to page
+            function navigateTo(pageId) {
+                pages.forEach(page => {
+                    page.classList.remove('active');
+                });
+                document.getElementById(pageId).classList.add('active');
+                
+                // Update nav items
+                navItems.forEach(item => {
+                    item.classList.remove('active');
+                    if (item.getAttribute('data-target') === pageId) {
+                        item.classList.add('active');
+                    }
+                });
+            }
+            
+            // Bottom nav click
+            if (navItems.length > 0) {
+                navItems.forEach(item => {
+                    item.addEventListener('click', function() {
+                        const targetPage = this.getAttribute('data-target');
+                        navigateTo(targetPage);
+                        
+                        // Add bounce animation
+                        const icon = this.querySelector('.nav-icon');
+                        icon.style.transform = 'scale(1.3)';
+                        setTimeout(() => {
+                            icon.style.transform = 'scale(1.1)';
+                        }, 300);
+                    });
+                });
+            }
+            
+            // Back buttons
+            const backButtons = document.querySelectorAll('.back-button-page');
+            backButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const targetPage = this.getAttribute('data-target');
+                    navigateTo(targetPage);
+                });
+            });
+            
+            // Room card clicks
+            const roomCards = document.querySelectorAll('.room-card');
+            roomCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const roomName = this.getAttribute('data-room') || 
+                                    this.querySelector('.room-title').textContent;
+                    document.getElementById('room-title').textContent = roomName;
+                    document.getElementById('detail-room-title').textContent = roomName;
+                    navigateTo('room-detail-page');
+                });
+            });
+            
+            // Shared notes click
+            const openNotes = document.getElementById('open-notes');
+            if (openNotes) {
+                openNotes.addEventListener('click', function() {
+                    navigateTo('notes-page');
+                });
+            }
+            
+            // Modal functionality
+            const openModalBtn = document.getElementById('openModal');
+            const closeModalBtn = document.getElementById('closeModal');
+            const modal = document.getElementById('createModal');
+            
+            if (openModalBtn) {
+                const fabIcon = openModalBtn.querySelector('i');
+                
+                openModalBtn.addEventListener('click', function() {
+                    modal.classList.add('show');
+                    fabIcon.style.transform = 'rotate(135deg)';
+                });
+                
+                closeModalBtn.addEventListener('click', function() {
+                    modal.classList.remove('show');
+                    fabIcon.style.transform = 'rotate(0deg)';
+                });
+                
+                // Close modal when clicking outside
+                modal.addEventListener('click', function(e) {
+                    if (e.target === modal) {
+                        modal.classList.remove('show');
+                        fabIcon.style.transform = 'rotate(0deg)';
+                    }
+                });
+            }
+            
+           // Create room form submission - REPLACED with Supabase
+const createRoomForm = document.getElementById('create-room-form');
+if (createRoomForm) {
+    createRoomForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const roomName = document.getElementById('room-name').value;
+        const roomType = document.getElementById('room-type').value;
+        const description = document.getElementById('room-description').value;
+        
+        if (!roomName || !description) {
+            alert('Please fill in all required fields');
+            return;
+        }
+        
+        try {
+            // Get current user
+            const { data: { user } } = await window.supabase.auth.getUser();
+            if (!user) throw new Error('You must be logged in to create a room');
+            
+            const submitBtn = this.querySelector('button[type="submit"]');
+            submitBtn.textContent = 'Creating...';
+            submitBtn.disabled = true;
+            
+            // Insert room into database
+            const { data, error } = await window.supabase
+                .from('rooms')
+                .insert([
+                    {
+                        name: roomName,
+                        type: roomType,
+                        description: description,
+                        created_by: user.id,
+                        member_count: 1
+                    }
+                ])
+                .select();
+            
+            if (error) throw error;
+            
+            // Success
+            alert(`Room \"${roomName}\" created successfully!`);
+            submitBtn.textContent = 'Create Room';
+            submitBtn.disabled = false;
+            this.reset();
+            
+            // Close modal
+            const modal = document.getElementById('createModal');
+            if (modal) modal.classList.remove('show');
+            
+            // Reset FAB icon rotation
+            const fabIcon = document.querySelector('.fab i');
+            if (fabIcon) fabIcon.style.transform = 'rotate(0deg)';
+            
+            // Reload rooms
+            loadRooms();
+            
+        } catch (error) {
+            alert('Failed to create room: ' + error.message);
+            const submitBtn = this.querySelector('button[type="submit"]');
+            submitBtn.textContent = 'Create Room';
+            submitBtn.disabled = false;
+        }
+    });
+}
+
+            // Add focus styles to create room form inputs
+            const createRoomInputs = document.querySelectorAll('.form-input, .form-select, .form-textarea');
+            createRoomInputs.forEach(input => {
+                input.addEventListener('focus', function() {
+                    this.style.backgroundColor = 'white';
+                    this.style.boxShadow = '0 0 0 3px rgba(79, 176, 198, 0.2)';
+                });
+                
+                input.addEventListener('blur', function() {
+                    this.style.backgroundColor = '#f8fafc';
+                    this.style.boxShadow = 'none';
+                });
+            });
+            
+            // Ripple effect
+            const buttons = document.querySelectorAll('.ripple');
+            
+            buttons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    const x = e.clientX - e.target.getBoundingClientRect().left;
+                    const y = e.clientY - e.target.getBoundingClientRect().top;
+                    
+                    const ripple = document.createElement('span');
+                    ripple.classList.add('ripple-effect');
+                    ripple.style.left = `${x}px`;
+                    ripple.style.top = `${y}px`;
+                    
+                    this.appendChild(ripple);
+                    
+                    setTimeout(() => {
+                        ripple.remove();
+                    }, 600);
+                });
+            });
+            
+            // Join room button
+            const joinRoomBtn = document.getElementById('joinRoom');
+            
+            if (joinRoomBtn) {
+                joinRoomBtn.addEventListener('click', function() {
+                    this.style.opacity = '0.8';
+                    setTimeout(() => {
+                        this.style.opacity = '';
+                    }, 200);
+                    
+                    // Show rooms page after click
+                    setTimeout(() => {
+                        navigateTo('rooms-page');
+                    }, 300);
+                });
+            }
+            
+            // Simulate Android back button behavior
+            window.addEventListener('popstate', function() {
+                navigateTo('home-page');
+            });
+        
+
+        // Function to load rooms from Supabase
+async function loadRooms() {
+    try {
+        const { data: rooms, error } = await window.supabase
+            .from('rooms')
+            .select('*')
+            .order('created_at', { ascending: false });
+        
+        if (error) throw error;
+        
+        // Get containers
+        const roomsContainer = document.getElementById('dynamic-rooms');
+        const roomsPageContainer = document.getElementById('rooms-page-rooms');
+        roomsContainer.innerHTML = '';
+        roomsPageContainer.innerHTML = '';
+        
+        if (rooms && rooms.length > 0) {
+            // Render in both Home + Rooms page
+            rooms.forEach(room => {
+                const roomCard = createRoomCard(room);
+                roomsContainer.appendChild(roomCard);
+            });
+            rooms.forEach(room => {
+                const roomCard = createRoomCard(room);
+                roomsPageContainer.appendChild(roomCard);
+            });
+        } else {
+            roomsContainer.innerHTML = '<p>No rooms found. Create your first room!</p>';
+            roomsPageContainer.innerHTML = '<p>No rooms found. Create your first room!</p>';
+        }
+        
+    } catch (error) {
+        console.error('Error loading rooms:', error);
+        alert('Failed to load rooms: ' + error.message);
+    }
+}
+
+// Function to create a room card element
+function createRoomCard(room) {
+    const roomCard = document.createElement('div');
+    roomCard.className = 'room-card';
+    roomCard.setAttribute('data-room-id', room.id);
+    
+    roomCard.innerHTML = `
+        <h3 class="room-title">${room.name}</h3>
+        <div class="room-meta">
+            <span class="room-type ${room.type}">
+                <i class="fas ${room.type === 'private' ? 'fa-lock' : 'fa-globe'}"></i> 
+                ${room.type.charAt(0).toUpperCase() + room.type.slice(1)}
+            </span>
+            <span class="members"><i class="fas fa-users"></i> ${room.member_count || 0} members</span>
+        </div>
+    `;
+    
+    // When clicked → show details
+    roomCard.addEventListener('click', function() {
+        showRoomDetails(room);
+    });
+    
+    return roomCard;
+}
+
+function showRoomDetails(room) {
+    document.getElementById('room-title').textContent = room.name;
+    document.getElementById('detail-room-title').textContent = room.name;
+    navigateTo('room-detail-page');
+}
+
+// Check if user is already logged in
+async function checkAuth() {
+    const { data: { session } } = await window.supabase.auth.getSession();
+    
+    if (session) {
+        // User is logged in, show main app
+        hideAllScreens();
+        document.querySelector('.main-app-screen').classList.add('active');
+        
+        // Load user's rooms
+        loadRooms();
+    }
+}
+
+// Run auth check on page load
+checkAuth();
+
+// Listen for auth state changes
+window.supabase.auth.onAuthStateChange((event, session) => {
+    if (event === 'SIGNED_IN' && session) {
+        // User signed in
+        hideAllScreens();
+        document.querySelector('.main-app-screen').classList.add('active');
+        
+        // Load user's rooms
+        loadRooms();
+    } else if (event === 'SIGNED_OUT') {
+        // User signed out
+        hideAllScreens();
+        document.querySelector('.login-screen').classList.add('active');
+    }
+});
+
+// ✅ Logout functionality
+const logoutBtn = document.getElementById('logout-btn');
+if (logoutBtn) {
+  logoutBtn.addEventListener('click', async function() {
+    try {
+      const { error } = await window.supabase.auth.signOut();
+      if (error) throw error;
+      
+      // Return to login screen
+      hideAllScreens();
+      document.querySelector('.login-screen').classList.add('active');
+      
+    } catch (error) {
+      alert('Logout failed: ' + error.message);
+    }
+  });
+}
+
+    });
+    </script>
+</body>
+</html>
